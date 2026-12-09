@@ -4,74 +4,264 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Làm Nét Ảnh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0f12;--card:#17191e;--line:#2a2d35;--text:#e8e9ec;--mute:#9095a0;--accent:#4f8cff}
+:root{
+  --bg:#070b1f;--panel:#0f1530;--panel2:#141b3b;--line:#232c55;--line2:#2f3a6e;
+  --text:#eef0fb;--mute:#9aa3c7;--yellow:#f7c948;--violet:#7c5cff;--blue:#3b82f6;--ok:#22c55e;
+  --grad-btn:linear-gradient(90deg,#f7c948 0%,#f5a524 25%,#5b8cff 75%,#3b82f6 100%);
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
-main{max-width:900px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:22px;margin:0 0 4px}
-p.sub{color:var(--mute);margin:0 0 20px}
-#drop{border:1.5px dashed var(--line);border-radius:12px;padding:36px 16px;text-align:center;background:var(--card);cursor:pointer}
-#drop.over{border-color:var(--accent)}
-#drop b{color:var(--accent)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{background:none;border:0;color:var(--mute);padding:8px 14px;font:inherit;cursor:pointer}
-.seg button.on{background:var(--line);color:var(--text)}
-.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
-.btn:disabled{opacity:.4;cursor:default}
-.btn.ghost{background:none;border:1px solid var(--line);color:var(--text)}
-#bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;display:none}
-#bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
-#msg{color:var(--mute);font-size:14px;min-height:21px}
-#cmp{position:relative;display:none;border-radius:10px;overflow:hidden;background:#000;user-select:none;touch-action:none}
-#cmp img,#cmp canvas{display:block;width:100%;height:auto}
-#after{position:absolute;inset:0;width:100%;height:100%}
-#line{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 4px #000;pointer-events:none}
-.tag{position:absolute;top:8px;font-size:12px;background:#000a;padding:2px 8px;border-radius:4px}
+html,body{margin:0}
+body{min-height:100vh;color:var(--text);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;
+  background:radial-gradient(1200px 600px at 75% -10%,#1d2a6b55,transparent 60%),radial-gradient(900px 500px at 0% 100%,#3a1f8a44,transparent 60%),var(--bg)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,.dz:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+
+/* header */
+header{display:flex;align-items:center;gap:20px;padding:18px 28px;border-bottom:1px solid #1a2247}
+.logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px}
+.logo b{width:40px;height:40px;border-radius:11px;background:var(--yellow);color:#1b1503;display:grid;place-items:center;box-shadow:0 4px 18px #f7c94840}
+.logo b svg{width:22px;height:22px}
+.tagline{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;padding-left:20px;border-left:1px solid var(--line)}
+.tagline svg{color:var(--yellow)}
+.safe{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:#0c1230}
+.safe svg{color:var(--ok)}
+
+/* layout */
+.wrap{display:grid;grid-template-columns:1fr 400px;gap:24px;padding:20px 24px 24px;max-width:1500px;margin:0 auto}
+.card{background:linear-gradient(180deg,#121a3d,#0d1330);border:1px solid var(--line);border-radius:20px;position:relative;overflow:hidden}
+
+/* stage */
+.stage{min-height:560px;display:flex;flex-direction:column;box-shadow:0 0 0 1px #3b4fc020,0 20px 60px #0008}
+.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(700px 300px at 85% 0%,#2a3f9a40,transparent 70%);pointer-events:none}
+.wave{position:absolute;left:0;bottom:0;width:100%;height:45%;pointer-events:none}
+.dz{position:relative;flex:1;margin:18px;border:1.5px dashed #46518a;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 20px;cursor:pointer;transition:border-color .2s,background .2s}
+.dz:hover,.dz.over{border-color:var(--yellow);background:#f7c94808}
+.art{position:relative;width:240px;height:170px;margin-bottom:18px}
+.art .c1,.art .c2{position:absolute;border-radius:16px;border:2px solid #6d7dff80}
+.art .c1{left:34px;top:18px;width:150px;height:110px;background:linear-gradient(135deg,#3a3f9e,#2a2f7a);transform:rotate(-8deg)}
+.art .c2{left:64px;top:30px;width:160px;height:118px;background:linear-gradient(135deg,#4f7bff,#3b4fd6);box-shadow:0 10px 30px #3b5bff55;overflow:hidden}
+.art .c2 svg{position:absolute;left:0;bottom:0;width:100%;height:70%}
+.art .sun{position:absolute;right:30px;top:16px;width:22px;height:22px;border-radius:50%;background:#e8c88a}
+.art .up{position:absolute;right:8px;bottom:6px;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#8b6cff,#6a3df0);display:grid;place-items:center;box-shadow:0 0 0 6px #7c5cff22,0 8px 24px #7c5cff80;color:#fff}
+.art .up svg{width:28px;height:28px;stroke-width:2.6}
+.spark{position:absolute;color:#a99bff}
+.dz h2{margin:0 0 8px;font-size:34px;font-weight:700;letter-spacing:-.01em}
+.dz h2 em{font-style:normal;color:var(--yellow)}
+.dz p{margin:0 0 20px;color:#c3c9e6;font-size:17px;max-width:600px}
+.dz p b{color:var(--yellow);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{display:flex;align-items:center;gap:8px;font-size:14px;color:#c9cfee;padding:8px 14px;border:1px solid var(--line2);border-radius:999px;background:#0e1534cc}
+.chip svg{width:18px;height:18px}
+
+/* compare */
+#cmp{display:none;position:relative;flex:1;margin:18px;border-radius:14px;overflow:hidden;background:#000;user-select:none;touch-action:none;cursor:ew-resize}
+#cmp img,#after{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#after{display:none}
+#line{display:none;position:absolute;top:0;bottom:0;width:2px;background:var(--yellow);pointer-events:none}
+#knob{position:absolute;top:50%;left:50%;width:42px;height:42px;margin:-21px;border-radius:50%;background:var(--yellow);color:#1b1503;display:grid;place-items:center;box-shadow:0 4px 16px #0009}
+.tag{position:absolute;top:12px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:7px;background:#000b;display:none}
+.done .tag,.done #line,.done #after{display:block}
+.overlay{position:absolute;inset:0;display:none;place-items:center;background:#070b1fb0;backdrop-filter:blur(3px)}
+.busy .overlay{display:grid}
+.ov{text-align:center}
+.ov .pct{font-size:44px;font-weight:700;color:var(--yellow);line-height:1}
+.ov .sub{color:var(--mute);margin-top:8px;font-size:14px}
+
+/* aside */
+aside{display:flex;flex-direction:column;gap:16px}
+.ph{display:flex;align-items:center;gap:12px;padding:18px 20px;font-weight:600;font-size:20px;border-bottom:1px solid #1d2550}
+.ph i{width:38px;height:38px;border-radius:50%;background:var(--yellow);color:#1b1503;display:grid;place-items:center}
+.mini{margin:16px 20px 20px;border:1.5px dashed #3b4680;border-radius:14px;padding:26px 16px;text-align:center;cursor:pointer;transition:border-color .2s}
+.mini:hover{border-color:var(--yellow)}
+.mini .ic{position:relative;width:72px;height:60px;margin:0 auto 12px;border-radius:12px;background:#28305a;display:grid;place-items:center;color:#8f98c4}
+.mini .ic svg{width:34px;height:34px}
+.mini .ic span{position:absolute;right:-10px;bottom:-8px;width:30px;height:30px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center}
+.mini .ic span svg{width:16px;height:16px;stroke-width:3}
+.mini h3{margin:0 0 6px;font-size:20px}
+.mini p{margin:0 0 14px;color:var(--mute);font-size:14px}
+.mini .thumb{display:none;width:100%;max-height:120px;object-fit:cover;border-radius:10px;margin-bottom:10px}
+.mini.has .thumb{display:block}.mini.has .ic{display:none}
+.opts{padding:18px 20px 20px}
+.opts h4{margin:0 0 12px;font-size:16px;font-weight:600}
+.grid4{display:grid;grid-template-columns:1.2fr 1fr .8fr .8fr;gap:8px}
+.opt{position:relative;padding:11px 6px;border:1px solid var(--line2);border-radius:12px;background:#0e1534;font-weight:600;font-size:15px;color:#d5daf3;transition:border-color .15s,background .15s}
+.opt:hover{border-color:#4a57a0}
+.opt.on{border-color:#6b7cff;background:#1a2356;color:#fff;box-shadow:0 0 0 1px #6b7cff60 inset}
+.opt.on:after{content:"";position:absolute;top:-8px;right:-6px;width:20px;height:20px;border-radius:50%;background:#3b82f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat;border:2px solid var(--panel)}
+.hint{color:var(--mute);font-size:13px;margin:8px 0 0}
+.sharp{display:none;margin-top:16px}
+.done-ui .sharp{display:block}
+.sharp label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.sharp label span{color:var(--yellow);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--yellow)}
+.prog{display:none;margin-top:16px}
+.busy-ui .prog{display:block}
+.prog .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.prog .top b{color:var(--yellow)}
+.track{height:8px;border-radius:4px;background:#1c2450;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--grad-btn);transition:width .2s}
+#msg{font-size:13px;color:var(--mute);margin:12px 0 0;min-height:20px}
+.acts{display:flex;gap:12px;align-items:center;padding:16px 20px;border-top:1px solid #1d2550}
+.ghost{display:flex;align-items:center;gap:8px;background:none;border:0;padding:12px 10px;font-weight:600;font-size:16px}
+.go{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;padding:15px;font-weight:700;font-size:17px;color:#10142e;background:var(--grad-btn);box-shadow:0 6px 24px #5b8cff40;transition:transform .1s,filter .2s}
+.go:hover{filter:brightness(1.08)}.go:active{transform:scale(.98)}
+button:disabled{opacity:.4;cursor:not-allowed;filter:none}
+
+/* bottom bar */
+.quick{grid-column:1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.quick>span{font-weight:600;font-size:17px;margin-right:4px}
+.qb{display:flex;align-items:center;gap:8px;padding:11px 18px;border:1px solid var(--line);border-radius:14px;background:#0d1330;font-weight:500;font-size:15px;color:#c9cfee}
+.qb.on{border-color:#6b7cff;color:#fff;background:#161e4a}
+.qr{margin-left:auto;display:flex;gap:12px}
+.qdl{display:flex;align-items:center;gap:8px;padding:12px 20px;border:1px solid var(--line2);border-radius:14px;background:#111838;font-weight:600}
+.qgo{display:flex;align-items:center;gap:8px;padding:12px 26px;border:0;border-radius:14px;background:linear-gradient(90deg,#7c5cff,#5b3df0);color:#fff;font-weight:700;box-shadow:0 6px 22px #7c5cff55}
+
+@media (max-width:900px){
+  header{padding:14px 16px;gap:12px}
+  .tagline{display:none}
+  .logo{font-size:18px}.logo b{width:36px;height:36px}
+  .logo{white-space:nowrap}
+  .safe{font-size:12px;padding:6px 12px;white-space:nowrap}
+  .safe .long{display:none}
+  .chip{font-size:13px;padding:6px 12px}
+  .wrap{grid-template-columns:1fr;padding:14px 16px 24px;gap:14px}
+  .stage{min-height:420px}
+  .dz h2{font-size:26px}.dz p{font-size:15px}
+  .art{transform:scale(.8);margin:-14px 0 4px}
+  .mini-card,.quick{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-<h1>Làm nét ảnh</h1>
-<p class="sub">AI chạy ngay trên máy bạn, ảnh không gửi đi đâu.</p>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-size" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></symbol>
+  <symbol id="i-fast" viewBox="0 0 24 24"><path d="M4 13a8 8 0 1116 0"/><path d="M12 13l4-4"/></symbol>
+  <symbol id="i-lr" viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></symbol>
+</svg>
 
-<div id="drop">Kéo ảnh vào đây hoặc <b>bấm để chọn ảnh</b></div>
+<header>
+  <div class="logo"><b><svg class="i"><use href="#i-img"/></svg></b>Làm nét ảnh</div>
+  <div class="tagline"><svg class="i"><use href="#i-bolt"/></svg>AI làm nét, phóng to ảnh mờ ngay trên máy bạn</div>
+  <div class="safe"><svg class="i"><use href="#i-shield"/></svg>An toàn<span class="long"> · Ảnh không gửi đi</span></div>
+</header>
+
+<div class="wrap" id="app">
+  <section class="card stage" id="stage">
+    <svg class="wave" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#5b3df0" stop-opacity=".55"/><stop offset="1" stop-color="#1e2a7a" stop-opacity="0"/></linearGradient></defs>
+      <path d="M0 140 C120 100 220 120 330 190 S560 280 800 250 V300 H0Z" fill="url(#wg)"/>
+    </svg>
+
+    <div class="dz" id="drop" tabindex="0" role="button" aria-label="Chọn ảnh để làm nét">
+      <div class="art" aria-hidden="true">
+        <svg class="i spark" style="left:2px;top:56px;width:26px;height:26px" viewBox="0 0 24 24"><path d="M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2z" fill="currentColor" stroke="none"/></svg>
+        <svg class="i spark" style="right:-6px;top:58px;width:16px;height:16px" viewBox="0 0 24 24"><path d="M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2z" fill="currentColor" stroke="none"/></svg>
+        <div class="c1"></div>
+        <div class="c2"><div class="sun"></div><svg viewBox="0 0 160 80" preserveAspectRatio="none"><path d="M0 80 L45 30 L80 62 L110 38 L160 80Z" fill="#8fb0ff" opacity=".85"/></svg></div>
+        <div class="up"><svg class="i"><use href="#i-up"/></svg></div>
+      </div>
+      <h2>Kéo ảnh vào <em>đây</em></h2>
+      <p>hoặc <b>bấm để chọn ảnh</b> từ máy · Ảnh được làm nét ngay trên máy bạn, không tải lên đâu cả.</p>
+      <div class="chips">
+        <span class="chip"><svg class="i"><use href="#i-img"/></svg>JPG, PNG, WEBP</span>
+        <span class="chip"><svg class="i"><use href="#i-size"/></svg>Tối đa 2000px</span>
+        <span class="chip"><svg class="i"><use href="#i-chip"/></svg>Lần đầu tải AI 67MB</span>
+      </div>
+    </div>
+
+    <div id="cmp">
+      <img id="before" alt="Ảnh gốc">
+      <canvas id="after"></canvas>
+      <div id="line"><div id="knob"><svg class="i"><use href="#i-lr"/></svg></div></div>
+      <span class="tag" style="left:12px">Trước</span><span class="tag" style="right:12px">Sau</span>
+      <div class="overlay"><div class="ov"><div class="pct" id="ovPct">0%</div><div class="sub" id="ovSub">Đang làm nét...</div></div></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card mini-card">
+      <div class="ph"><i><svg class="i"><use href="#i-bolt"/></svg></i>Làm nét ảnh</div>
+      <div class="mini" id="mini" tabindex="0" role="button" aria-label="Chọn ảnh mới">
+        <img class="thumb" id="thumb" alt="">
+        <div class="ic"><svg class="i"><use href="#i-img"/></svg><span><svg class="i"><use href="#i-plus"/></svg></span></div>
+        <h3 id="miniT">Chọn ảnh mới</h3>
+        <p id="miniP">Chọn để lấy ảnh từ Thư viện hoặc Tệp. Ảnh không tải lên đâu cả.</p>
+        <div class="chips"><span class="chip"><svg class="i"><use href="#i-img"/></svg>JPG, PNG</span><span class="chip"><svg class="i"><use href="#i-size"/></svg>Tối đa 2000px</span></div>
+      </div>
+    </div>
+
+    <div class="card" id="panel">
+      <div class="opts">
+        <h4>Tùy chọn chất lượng</h4>
+        <div class="grid4">
+          <button class="opt on" data-m="max">Nét nhất</button>
+          <button class="opt" data-m="x4">Nhanh</button>
+          <button class="opt on" data-s="2">x2</button>
+          <button class="opt" data-s="4">x4</button>
+        </div>
+        <p class="hint">Nét nhất: chữ, viền rõ hơn nhưng chậm hơn. x2, x4: phóng to ảnh gấp 2 hoặc 4 lần.</p>
+        <div class="sharp"><label for="sharp">Làm nét thêm <span id="sharpV">40%</span></label><input type="range" id="sharp" min="0" max="150" value="40"></div>
+        <div class="prog"><div class="top"><span id="progT">Đang làm nét</span><b id="progP">0%</b></div><div class="track"><i id="progBar"></i></div></div>
+        <div id="msg" aria-live="polite"></div>
+      </div>
+      <div class="acts">
+        <button class="ghost dl" disabled><svg class="i"><use href="#i-dl"/></svg>Tải về</button>
+        <button class="go" disabled><svg class="i"><use href="#i-spark"/></svg>Làm nét</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="quick">
+    <span>Nút nhanh:</span>
+    <button class="qb" data-m="x4"><svg class="i"><use href="#i-fast"/></svg>Nhanh</button>
+    <button class="qb on" data-s="2"><svg class="i"><use href="#i-size"/></svg>x2</button>
+    <button class="qb" data-s="4"><svg class="i"><use href="#i-size"/></svg>x4</button>
+    <div class="qr">
+      <button class="qdl dl" disabled><svg class="i"><use href="#i-dl"/></svg>Tải ảnh về</button>
+      <button class="qgo go2" disabled><svg class="i"><use href="#i-spark"/></svg>Làm nét</button>
+    </div>
+  </div>
+</div>
 <input type="file" id="file" accept="image/*" hidden>
-
-<div class="row">
-  <div class="seg" id="model"><button data-m="max" class="on">Nét nhất</button><button data-m="x4">Nhanh</button></div>
-  <div class="seg" id="scale"><button data-s="2" class="on">x2</button><button data-s="4">x4</button></div>
-  <button class="btn" id="go" disabled>Làm nét</button>
-  <button class="btn ghost" id="dl" disabled>Tải ảnh về</button>
-</div>
-<label class="row" id="sharpRow" style="display:none;margin-top:0">Làm nét thêm <input type="range" id="sharp" min="0" max="150" value="40" style="flex:1;max-width:260px"> <span id="sharpV">40%</span></label>
-<div id="bar"><i></i></div>
-<div id="msg"></div>
-
-<div id="cmp">
-  <img id="before" alt="Ảnh gốc">
-  <canvas id="after"></canvas>
-  <div id="line"></div>
-  <span class="tag" style="left:8px">Trước</span><span class="tag" style="right:8px">Sau</span>
-</div>
-</main>
 
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js"></script>
 <script>
 ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id), $$ = s => [...document.querySelectorAll(s)];
 const TILE = 128, PAD = 10, UP = 4, MAX = {2: 2000, 4: 1200};
-let scale = 2, model = 'max', src = null, sessions = {}, outCanvas = null, base = null, fileName = 'anh';
 const MODELS = { max: { file: 'lam-net-max.onnx', size: '67MB' }, x4: { file: 'lam-net-x4.onnx', size: '5MB' } };
+let scale = 2, model = 'max', src = null, sessions = {}, base = null, fileName = 'anh', busy = false;
+const app = $('app'), cmp = $('cmp');
 
 const msg = t => $('msg').textContent = t;
-const bar = p => { $('bar').style.display = p == null ? 'none' : 'block'; $('bar').firstChild.style.width = (p || 0) * 100 + '%'; };
+function progress(p, label, sub) {
+  const pct = Math.round(p * 100) + '%';
+  $('progP').textContent = pct; $('progBar').style.width = pct; $('ovPct').textContent = pct;
+  if (label) $('progT').textContent = label;
+  if (sub != null) $('ovSub').textContent = sub;
+}
+function setBusy(b) {
+  busy = b; app.classList.toggle('busy-ui', b); cmp.classList.toggle('busy', b);
+  $$('.go,.go2').forEach(x => x.disabled = b || !src);
+}
 
 async function getSession() {
   if (sessions[model]) return sessions[model];
   const M = MODELS[model];
-  msg(`Đang tải mô hình AI (${M.size}, chỉ lần đầu)...`);
+  progress(0, 'Đang tải AI', `Đang tải mô hình AI (${M.size}, chỉ lần đầu)`);
   for (const ep of ['webgpu', 'wasm']) {
     if (ep === 'webgpu' && !navigator.gpu) continue;
     try { const s = await ort.InferenceSession.create(M.file, { executionProviders: [ep] }); s.ep = ep; return sessions[model] = s; }
@@ -81,20 +271,28 @@ async function getSession() {
 }
 
 function loadFile(f) {
+  if (busy) return;
   if (!f || !f.type.startsWith('image/')) return msg('File này không phải ảnh.');
   fileName = f.name.replace(/\.[^.]+$/, '');
   const img = new Image();
-  img.onload = () => { src = img; $('before').src = img.src; $('cmp').style.display = 'none'; $('go').disabled = false; $('dl').disabled = true;
-    msg(`Ảnh ${img.naturalWidth}×${img.naturalHeight}. Chọn mức rồi bấm Làm nét.`); };
+  img.onload = () => {
+    src = img; base = null;
+    $('before').src = img.src; $('thumb').src = img.src;
+    $('drop').style.display = 'none'; cmp.style.display = 'block'; cmp.classList.remove('done'); app.classList.remove('done-ui');
+    $('mini').classList.add('has'); $('miniT').textContent = 'Chọn ảnh khác';
+    $('miniP').textContent = `${f.name} · ${img.naturalWidth}×${img.naturalHeight}`;
+    $$('.go,.go2').forEach(x => x.disabled = false); $$('.dl').forEach(x => x.disabled = true);
+    msg(`Ảnh ${img.naturalWidth}×${img.naturalHeight}. Chọn chất lượng rồi bấm Làm nét.`);
+  };
   img.onerror = () => msg('Không đọc được ảnh này.');
   img.src = URL.createObjectURL(f);
 }
 
 async function run() {
-  $('go').disabled = true; $('dl').disabled = true;
+  if (busy || !src) return;
+  setBusy(true); $$('.dl').forEach(x => x.disabled = true); msg('');
   try {
     const s = await getSession();
-    // thu nhỏ ảnh quá to để máy không treo
     let w = src.naturalWidth, h = src.naturalHeight, k = Math.min(1, MAX[scale] / Math.max(w, h));
     w = Math.round(w * k); h = Math.round(h * k);
     const c = new OffscreenCanvas(w, h), cx = c.getContext('2d');
@@ -104,8 +302,8 @@ async function run() {
     const ww = Math.min(TILE + 2 * PAD, w), wh = Math.min(TILE + 2 * PAD, h);
     const tiles = [];
     for (let y = 0; y < h; y += TILE) for (let x = 0; x < w; x += TILE) tiles.push([x, y]);
-    const t0 = performance.now();
-    const inp = new Float32Array(3 * ww * wh);
+    const t0 = performance.now(), inp = new Float32Array(3 * ww * wh);
+    progress(0, 'Đang làm nét', 'Đang làm nét...');
     for (let i = 0; i < tiles.length; i++) {
       const [x, y] = tiles[i];
       const sx = Math.max(0, Math.min(x - PAD, w - ww)), sy = Math.max(0, Math.min(y - PAD, h - wh));
@@ -114,29 +312,26 @@ async function run() {
         inp[o] = px[p] / 255; inp[o + ww * wh] = px[p + 1] / 255; inp[o + 2 * ww * wh] = px[p + 2] / 255;
       }
       const r = await s.run({ input: new ort.Tensor('float32', inp, [1, 3, wh, ww]) });
-      const d = r.output.data, OW = ww * UP, OH = wh * UP, plane = OW * OH;
+      const d = r.output.data, OW = ww * UP, plane = OW * wh * UP;
       const cw = Math.min(TILE, w - x) * UP, ch = Math.min(TILE, h - y) * UP, ox = (x - sx) * UP, oy = (y - sy) * UP;
       for (let j = 0; j < ch; j++) for (let q = 0; q < cw; q++) {
         const o = (oy + j) * OW + ox + q, p = ((y * UP + j) * W + x * UP + q) * 4;
         out.data[p] = d[o] * 255; out.data[p + 1] = d[o + plane] * 255; out.data[p + 2] = d[o + 2 * plane] * 255; out.data[p + 3] = 255;
       }
       r.output.dispose && r.output.dispose();
-      bar((i + 1) / tiles.length);
-      const left = (performance.now() - t0) / (i + 1) * (tiles.length - i - 1) / 1000;
-      msg(`Đang làm nét ${i + 1}/${tiles.length} mảnh... còn khoảng ${Math.ceil(left)} giây`);
+      const left = Math.ceil((performance.now() - t0) / (i + 1) * (tiles.length - i - 1) / 1000);
+      progress((i + 1) / tiles.length, 'Đang làm nét', `Mảnh ${i + 1}/${tiles.length} · còn khoảng ${left} giây`);
     }
-    // vẽ kết quả, x2 thì thu lại một nửa từ bản x4
     const big = document.createElement('canvas'); big.width = W; big.height = H; big.getContext('2d').putImageData(out, 0, 0);
-    outCanvas = $('after');
-    const fw = w * scale, fh = h * scale;
-    outCanvas.width = fw; outCanvas.height = fh;
-    const oc = outCanvas.getContext('2d'); oc.imageSmoothingQuality = 'high'; oc.drawImage(big, 0, 0, fw, fh);
-    base = oc.getImageData(0, 0, fw, fh); applySharp();
-    $('cmp').style.display = 'block'; $('sharpRow').style.display = 'flex'; setSplit(0.5);
-    $('dl').disabled = false;
-    msg(`Xong: ${fw}×${fh}${k < 1 ? ' (ảnh gốc to nên đã thu nhỏ trước khi làm)' : ''}. Kéo trên ảnh để so trước/sau. Máy dùng ${s.ep === 'webgpu' ? 'card đồ hoạ' : 'CPU (chậm hơn)'}, ${((performance.now() - t0) / 1000).toFixed(1)} giây.`);
+    const oc = $('after'), fw = w * scale, fh = h * scale;
+    oc.width = fw; oc.height = fh;
+    const g = oc.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(big, 0, 0, fw, fh);
+    base = g.getImageData(0, 0, fw, fh); applySharp();
+    cmp.classList.add('done'); app.classList.add('done-ui'); setSplit(0.5);
+    $$('.dl').forEach(x => x.disabled = false);
+    msg(`Xong: ${fw}×${fh}${k < 1 ? ' (ảnh gốc to nên đã thu nhỏ trước)' : ''} · ${((performance.now() - t0) / 1000).toFixed(1)} giây · ${s.ep === 'webgpu' ? 'card đồ hoạ' : 'CPU, chậm hơn'}. Kéo trên ảnh để so trước/sau.`);
   } catch (e) { console.error(e); msg('Lỗi: ' + e.message); }
-  bar(null); $('go').disabled = false;
+  setBusy(false);
 }
 
 // làm nét thêm: ảnh + mức × (ảnh − ảnh nhoè 3×3)
@@ -153,34 +348,53 @@ function applySharp() {
     }
     d[i + 3] = 255;
   }
-  outCanvas.getContext('2d').putImageData(o, 0, 0);
+  $('after').getContext('2d').putImageData(o, 0, 0);
 }
 let sharpT;
 $('sharp').oninput = () => { $('sharpV').textContent = $('sharp').value + '%'; clearTimeout(sharpT); sharpT = setTimeout(applySharp, 120); };
 
-function setSplit(f) {
-  f = Math.max(0, Math.min(1, f));
-  $('after').style.clipPath = `inset(0 0 0 ${f * 100}%)`;
-  $('line').style.left = `calc(${f * 100}% - 1px)`;
+// so sánh trước/sau: vạch chia tính theo vùng ảnh thật bên trong khung
+function imgBox() {
+  const r = cmp.getBoundingClientRect(), iw = src.naturalWidth, ih = src.naturalHeight, k = Math.min(r.width / iw, r.height / ih);
+  return { r, x: (r.width - iw * k) / 2, w: iw * k };
 }
-function onMove(e) { const r = $('cmp').getBoundingClientRect(); setSplit(((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width); }
+let split = 0.5;
+function setSplit(f) {
+  split = f = Math.max(0, Math.min(1, f));
+  const b = imgBox(), px = b.x + b.w * f;
+  $('after').style.clipPath = `inset(0 0 0 ${px}px)`;
+  $('line').style.left = (px - 1) + 'px';
+}
+function onMove(e) { const b = imgBox(); setSplit((e.clientX - b.r.left - b.x) / b.w); }
 let drag = false;
-$('cmp').addEventListener('pointerdown', e => { drag = true; onMove(e); });
-addEventListener('pointermove', e => drag && onMove(e));
-addEventListener('pointerup', () => drag = false);
+cmp.addEventListener('pointerdown', e => { if (!cmp.classList.contains('done') || busy) return; drag = true; cmp.setPointerCapture(e.pointerId); onMove(e); });
+cmp.addEventListener('pointermove', e => drag && onMove(e));
+cmp.addEventListener('pointerup', () => drag = false);
+addEventListener('resize', () => cmp.classList.contains('done') && setSplit(split));
 
-$('drop').onclick = () => $('file').click();
-$('file').onchange = e => loadFile(e.target.files[0]);
-$('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
-$('drop').ondragleave = () => $('drop').classList.remove('over');
-$('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); loadFile(e.dataTransfer.files[0]); };
-$('scale').onclick = e => { const b = e.target.closest('button'); if (!b) return;
-  scale = +b.dataset.s; [...$('scale').children].forEach(x => x.classList.toggle('on', x === b)); };
-$('model').onclick = e => { const b = e.target.closest('button'); if (!b) return;
-  model = b.dataset.m; [...$('model').children].forEach(x => x.classList.toggle('on', x === b)); };
-$('go').onclick = run;
-$('dl').onclick = () => outCanvas.toBlob(b => { const a = document.createElement('a');
-  a.href = URL.createObjectURL(b); a.download = `${fileName}-net-x${scale}.png`; a.click(); }, 'image/png');
+// chọn ảnh
+const pick = () => !busy && $('file').click();
+[$('drop'), $('mini')].forEach(el => {
+  el.onclick = pick;
+  el.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick());
+});
+$('file').onchange = e => { loadFile(e.target.files[0]); e.target.value = ''; };
+const stage = $('stage');
+stage.ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
+stage.ondragleave = () => $('drop').classList.remove('over');
+stage.ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); loadFile(e.dataTransfer.files[0]); };
+
+// tuỳ chọn (bảng bên phải và nút nhanh dùng chung)
+function sync() {
+  $$('[data-m]').forEach(b => b.classList.toggle('on', b.classList.contains('qb') ? model === 'x4' : b.dataset.m === model));
+  $$('[data-s]').forEach(b => b.classList.toggle('on', +b.dataset.s === scale));
+}
+$$('[data-m]').forEach(b => b.onclick = () => { if (busy) return;
+  model = b.classList.contains('qb') ? (model === 'x4' ? 'max' : 'x4') : b.dataset.m; sync(); });
+$$('[data-s]').forEach(b => b.onclick = () => { if (busy) return; scale = +b.dataset.s; sync(); });
+$$('.go,.go2').forEach(b => b.onclick = run);
+$$('.dl').forEach(b => b.onclick = () => $('after').toBlob(bl => { const a = document.createElement('a');
+  a.href = URL.createObjectURL(bl); a.download = `${fileName}-net-x${scale}.png`; a.click(); }, 'image/png'));
 </script>
 </body>
 </html>
